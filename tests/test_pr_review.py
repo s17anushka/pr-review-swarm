@@ -1,4 +1,5 @@
 import json
+import re
 
 from pr_review.diff import added_lines
 from pr_review.swarm import load_board, review, save_board, to_markdown
@@ -25,6 +26,12 @@ class FakeCaller:
             raise RuntimeError("quota")
         if "no longer in the diff" in prompt:
             answer = {"verdict": self.verdict[0], "quote": self.verdict[1]}
+            return ModelResult(json.dumps(answer), 1, 1, 2, "fake", 0)
+        if "teammates put these findings" in prompt:
+            ids = re.findall(r"^\[(\w+)\]", prompt, re.M)
+            questions = re.findall(r"open question \[(\w+)\]", prompt)
+            answer = {"reviews": [{"id": i, "verdict": "challenge", "reason": "check caller"} for i in ids],
+                      "answers": [{"question_id": q, "answer": "No."} for q in questions]}
             return ModelResult(json.dumps(answer), 1, 1, 2, "fake", 0)
         mine = self.findings if "the security reviewer" in prompt else []
         return ModelResult(json.dumps({"findings": mine}), 1, 1, 2, "fake", 0)
@@ -62,6 +69,20 @@ def test_remembers_findings_between_runs(tmp_path):
 
     fourth = review(added_lines(DIFF), board, FakeCaller([finding()]))
     assert len(fourth.new) == 1 and len(board.entries) == 1
+
+
+def test_teammates_challenge_and_answer(tmp_path):
+    board = load_board(tmp_path / "board.json")
+    asked = dict(finding(), question="Is user_id validated earlier?")
+    report = review(added_lines(DIFF), board, FakeCaller([asked]))
+    text = to_markdown(report)
+    assert "challenged by bugs: check caller" in text and "answered: No." in text
+    assert [s.status for s in board.signals] == ["addressed"]
+
+    save_board(board, tmp_path / "board.json")
+    again = load_board(tmp_path / "board.json")
+    assert [s.status for s in again.signals] == ["addressed"]
+    assert again.entries[0].tags == board.entries[0].tags
 
 
 def test_failed_agents_are_reported():

@@ -3,10 +3,22 @@
 Reviewer agents (bugs, security, tests) review a pull request and share a blackboard that
 persists between runs. Built on [irys-stateful-swarms](https://github.com/dl1683/irys-stateful-swarms) (MIT).
 
+- Round one: each agent reviews on its own. Round two: each reads the others' new findings
+  from the board, confirms or challenges them, and answers their open questions.
 - Every finding must quote a line the PR adds. Others are dropped.
 - When a reported line disappears, the finding is marked "needs re-check".
   It is resolved only if a verifier agent points to the fixing line.
 - A run with a failed model call is marked incomplete and is not saved.
+
+## What comes from where
+
+| From irys-stateful-swarms | Written for this project |
+|---|---|
+| `Blackboard`, `Entry`, `Signal` (shared state and open questions) | The three agents and two review rounds |
+| `GeminiCaller` (model calls and retries) | Diff parsing and quote check |
+| | Re-check of vanished lines, saving and loading the board |
+
+It does not use the framework's swarm orchestrator or convergence checks.
 
 ## Setup (Python 3.12 or 3.13)
 
