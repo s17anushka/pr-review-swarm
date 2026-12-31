@@ -1,0 +1,4 @@
+__pycache__/
+.pr-review/
+irys-stateful-swarms/
+.env
