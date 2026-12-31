@@ -24,6 +24,7 @@ It does not use the framework's swarm orchestrator or convergence checks.
 
 ```bash
 git clone https://github.com/dl1683/irys-stateful-swarms
+git -C irys-stateful-swarms checkout 73f4ede   # newer versions removed src/swarm
 pip install -e ./irys-stateful-swarms "mcp<2"
 export GEMINI_API_KEY=your-key
 export GEMINI_MODEL=a-gemini-model-your-key-can-use
