@@ -45,3 +45,7 @@ python -m pytest
 - Reviews added lines only, without the rest of the repository.
 - "Resolved" is a model's judgement, not proof.
 - Prints the review; it does not post comments to GitHub.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
